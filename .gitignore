@@ -1,0 +1,41 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files & secrets (keep .env.example template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor / IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploaded PDF files & exported chat transcripts
+uploads/
+*.pdf
+*_chat.txt
+
+# Persistent ChromaDB & local database files
+chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.dump
+
+# Logs
+*.log

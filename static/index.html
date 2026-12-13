@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SourceMate — PDF Research Assistant</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("sourcemate-theme") || "light";
+      var effective =
+        saved === "system" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : saved === "dark"
+            ? "dark"
+            : "light";
+      if (effective === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css?v=20261213c" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-layout">
+      <section class="auth-hero" aria-label="SourceMate overview">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+            </div>
+            <div>
+              <h1>SourceMate</h1>
+              <p>PDF Research Assistant</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <span class="hero-eyebrow">AI-Powered Research Workspace</span>
+          <h2>Turn dense PDFs into cited, conversational answers.</h2>
+          <p>
+            Upload your papers, notes, or manuals and ask follow-up questions in
+            English, Hindi, or Hinglish—with PDF answers backed by page numbers.
+          </p>
+        </div>
+
+        <ul class="hero-highlights">
+          <li>
+            <span class="highlight-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Page-Level Citations</strong>
+              <span>See <code>Page N</code> sources and inspect retrieved excerpts.</span>
+            </div>
+          </li>
+          <li>
+            <span class="highlight-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Multi-Turn Memory</strong>
+              <span>Ask natural follow-ups across your saved document chat history.</span>
+            </div>
+          </li>
+          <li>
+            <span class="highlight-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Private Library</strong>
+              <span>Your uploaded PDFs and chats stay isolated to your account.</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="auth-card-header">
+            <div>
+              <h2 id="auth-heading">Welcome back</h2>
+              <p id="auth-subheading" class="muted">
+                Log in to access your PDFs and chat history.
+              </p>
+            </div>
+            <div
+              id="auth-theme-toggle-btn"
+              class="theme-switcher"
+              role="group"
+              aria-label="Theme preference"
+            >
+              <button
+                type="button"
+                class="theme-option-btn"
+                data-theme-option="light"
+                aria-pressed="false"
+                title="Light theme"
+              >
+                <span class="theme-option-icon" aria-hidden="true">☀️</span>
+                <span>Light</span>
+              </button>
+              <button
+                type="button"
+                class="theme-option-btn"
+                data-theme-option="dark"
+                aria-pressed="false"
+                title="Dark theme"
+              >
+                <span class="theme-option-icon" aria-hidden="true">🌙</span>
+                <span>Dark</span>
+              </button>
+              <button
+                type="button"
+                class="theme-option-btn"
+                data-theme-option="system"
+                aria-pressed="false"
+                title="Follow system theme"
+              >
+                <span class="theme-option-icon" aria-hidden="true">💻</span>
+                <span>System</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="auth-tabs" class="auth-tabs" role="tablist">
+            <button id="login-tab-btn" type="button" class="auth-tab active">Login</button>
+            <button id="signup-tab-btn" type="button" class="auth-tab">Sign Up</button>
+          </div>
+
+          <form id="auth-form" class="auth-form">
+            <div id="name-field-wrap" class="field-group hidden">
+              <label for="auth-name">Full Name</label>
+              <input id="auth-name" type="text" placeholder="e.g. Ujjwal Sharma" autocomplete="name" />
+            </div>
+            <div id="email-field-wrap" class="field-group">
+              <label for="auth-email">Email Address</label>
+              <input
+                id="auth-email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div id="password-field-wrap" class="field-group">
+              <div class="field-label-row">
+                <label for="auth-password">Password</label>
+                <button
+                  id="forgot-password-link-btn"
+                  type="button"
+                  class="text-link-btn"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div class="password-wrap">
+                <input
+                  id="auth-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  id="toggle-password-btn"
+                  type="button"
+                  class="password-eye-btn"
+                  aria-label="Show password"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+            <div id="confirm-password-field-wrap" class="field-group hidden">
+              <label for="auth-confirm-password">Confirm New Password</label>
+              <input
+                id="auth-confirm-password"
+                type="password"
+                placeholder="Re-enter your new password"
+                minlength="8"
+                autocomplete="new-password"
+              />
+            </div>
+            <button id="auth-submit-btn" type="submit" class="primary-btn">
+              <span class="btn-label">Log In</span>
+            </button>
+            <button
+              id="back-to-login-btn"
+              type="button"
+              class="secondary-link-btn hidden"
+            >
+              ← Back to Login
+            </button>
+          </form>
+          <p id="auth-status" class="status-text" aria-live="polite"></p>
+          <div id="resend-verification-wrap" class="resend-wrap hidden">
+            <button id="resend-verification-btn" type="button" class="secondary-link-btn">
+              <span class="btn-label">Resend verification email</span>
+            </button>
+          </div>
+          <div id="verify-help-row" class="verify-help-row">
+            <button id="open-resend-mode-btn" type="button" class="text-link-btn">
+              Need a new verification email?
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Document library and upload">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+          </div>
+          <div>
+            <h1>SourceMate</h1>
+            <p>PDF Research Workspace</p>
+          </div>
+        </div>
+        <button
+          id="close-sidebar-btn"
+          type="button"
+          class="icon-btn mobile-only"
+          aria-label="Close sidebar"
+        >
+          ✕
+        </button>
+      </div>
+
+      <section class="card upload-card">
+        <div class="section-header">
+          <h2>Upload PDF</h2>
+          <span class="section-tag">Max text extraction</span>
+        </div>
+        <form id="upload-form">
+          <label id="file-dropzone" class="file-dropzone" for="pdf-input">
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </span>
+            <span id="file-label-text" class="dropzone-text">Click or drop a .pdf file here</span>
+            <span class="dropzone-hint">Selectable-text PDFs (English / Hindi)</span>
+            <input id="pdf-input" type="file" accept=".pdf,application/pdf" required />
+          </label>
+
+          <div id="upload-progress-wrap" class="progress-wrap hidden" aria-live="polite">
+            <div class="progress-meta">
+              <span id="upload-progress-label">Uploading...</span>
+              <span id="upload-progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="upload-progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button id="upload-btn" type="submit" class="primary-btn">
+            <span class="btn-label">Upload &amp; Index PDF</span>
+          </button>
+        </form>
+        <p id="upload-status" class="status-text" aria-live="polite"></p>
+      </section>
+
+      <section class="card documents-card">
+        <div class="section-header">
+          <div class="docs-title-group">
+            <h2>Your Documents</h2>
+            <span id="docs-count-badge" class="count-badge">0</span>
+          </div>
+          <button id="refresh-docs-btn" type="button" class="link-btn">Refresh</button>
+        </div>
+        <div class="doc-search-wrap">
+          <input
+            id="doc-search-input"
+            type="search"
+            placeholder="Filter documents..."
+            aria-label="Filter uploaded documents"
+          />
+        </div>
+        <ul id="document-list" class="document-list">
+          <li class="empty-note">Loading documents...</li>
+        </ul>
+      </section>
+
+      <div class="account-bar">
+        <div class="account-user">
+          <div id="current-user-avatar" class="avatar-badge" aria-hidden="true">U</div>
+          <div class="account-info">
+            <span id="current-user-name" class="account-name">User</span>
+            <span id="current-user-email" class="account-email"></span>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="logout-btn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button
+            id="open-sidebar-btn"
+            type="button"
+            class="icon-btn mobile-only"
+            aria-label="Open documents sidebar"
+          >
+            ☰
+          </button>
+          <div class="chat-header-info">
+            <h2 id="selected-doc-title">No document selected</h2>
+            <p id="selected-doc-meta" class="muted">
+              Upload a PDF or pick one from the left to start asking questions.
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="grounded-pill" class="grounded-pill hidden">Grounded in PDF</span>
+          <button
+            id="summarize-btn"
+            type="button"
+            class="secondary-btn hidden"
+          >
+            <span class="btn-label">Summarize PDF</span>
+          </button>
+          <button
+            id="export-chat-btn"
+            type="button"
+            class="secondary-btn hidden"
+            disabled
+          >
+            <span class="btn-label">Download chat</span>
+          </button>
+          <button
+            id="share-chat-btn"
+            type="button"
+            class="secondary-btn hidden"
+            disabled
+          >
+            <span class="btn-label">Share chat</span>
+          </button>
+          <div
+            id="theme-toggle-btn"
+            class="theme-switcher"
+            role="group"
+            aria-label="Theme preference"
+          >
+            <button
+              type="button"
+              class="theme-option-btn"
+              data-theme-option="light"
+              aria-pressed="false"
+              title="Light theme"
+            >
+              <span class="theme-option-icon" aria-hidden="true">☀️</span>
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              class="theme-option-btn"
+              data-theme-option="dark"
+              aria-pressed="false"
+              title="Dark theme"
+            >
+              <span class="theme-option-icon" aria-hidden="true">🌙</span>
+              <span>Dark</span>
+            </button>
+            <button
+              type="button"
+              class="theme-option-btn"
+              data-theme-option="system"
+              aria-pressed="false"
+              title="Follow system theme"
+            >
+              <span class="theme-option-icon" aria-hidden="true">💻</span>
+              <span>System</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section id="chat-history" class="chat-history" aria-live="polite">
+        <div class="empty-state">
+          <p>Select a document to view its chat history or ask a new question.</p>
+        </div>
+      </section>
+
+      <div id="suggestions-bar" class="suggestions-bar hidden" aria-label="Suggested questions">
+        <span class="suggestions-label">Suggested:</span>
+        <div id="suggestions-chips" class="suggestions-chips"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="ask-form" class="ask-form">
+          <input
+            id="question-input"
+            type="text"
+            placeholder="Ask a question in English, Hindi, or Hinglish..."
+            disabled
+            required
+          />
+          <button id="ask-btn" type="submit" class="primary-btn" disabled>
+            <span class="btn-label">Ask</span>
+          </button>
+        </form>
+        <p id="ask-status" class="status-text" aria-live="polite"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Share Chat Modal -->
+  <div id="share-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="share-modal-title">Share read-only chat</h3>
+        <button id="close-share-modal-btn" type="button" class="icon-btn" aria-label="Close share dialog">
+          ✕
+        </button>
+      </div>
+      <div class="share-notice" role="note">
+        <strong>Anyone with this link can view this chat.</strong>
+        <span>
+          Viewers can only read the questions, answers, and page numbers. Your original PDF file, full page text, account details, and other documents are never exposed.
+        </span>
+      </div>
+
+      <div id="share-create-section" class="share-section">
+        <button id="create-share-link-btn" type="button" class="primary-btn">
+          <span class="btn-label">Create Share Link</span>
+        </button>
+      </div>
+
+      <div id="share-active-section" class="share-section hidden">
+        <label for="share-link-input" class="share-input-label">Read-only share link</label>
+        <div class="share-link-row">
+          <input id="share-link-input" type="text" readonly />
+          <button id="copy-share-link-btn" type="button" class="secondary-btn">Copy link</button>
+        </div>
+        <div class="share-actions-row">
+          <a id="open-share-link" href="#" target="_blank" rel="noopener noreferrer" class="share-open-link">
+            Open shared view ↗
+          </a>
+          <button id="revoke-share-link-btn" type="button" class="danger-btn">
+            <span class="btn-label">Revoke link</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="share-modal-status" class="status-text" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Read-Only Shared Chat View -->
+  <div id="shared-view" class="shared-view hidden">
+    <header class="chat-header shared-header">
+      <div class="chat-header-left">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="shared-doc-title">Shared Chat</h1>
+            <p id="shared-doc-meta" class="muted">Loading shared conversation...</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="grounded-pill">Read-only shared chat</span>
+        <div
+          id="shared-theme-toggle-btn"
+          class="theme-switcher"
+          role="group"
+          aria-label="Theme preference"
+        >
+          <button
+            type="button"
+            class="theme-option-btn"
+            data-theme-option="light"
+            aria-pressed="false"
+            title="Light theme"
+          >
+            <span class="theme-option-icon" aria-hidden="true">☀️</span>
+            <span>Light</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option-btn"
+            data-theme-option="dark"
+            aria-pressed="false"
+            title="Dark theme"
+          >
+            <span class="theme-option-icon" aria-hidden="true">🌙</span>
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option-btn"
+            data-theme-option="system"
+            aria-pressed="false"
+            title="Follow system theme"
+          >
+            <span class="theme-option-icon" aria-hidden="true">💻</span>
+            <span>System</span>
+          </button>
+        </div>
+        <a href="/" class="secondary-btn share-home-link">Open SourceMate</a>
+      </div>
+    </header>
+
+    <main class="shared-main">
+      <div class="shared-privacy-banner">
+        Read-only view shared by link. Original PDF files, page contents, and user account information are private and not accessible here.
+      </div>
+      <section id="shared-chat-list" class="chat-history shared-chat-list" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=20261213c"></script>
+</body>
+</html>
